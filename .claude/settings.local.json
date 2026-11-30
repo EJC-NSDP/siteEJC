@@ -69,7 +69,12 @@
       "Bash(Get-Content package.json)",
       "Bash(Select-String '\"version\"')",
       "Bash(xargs grep -l \"dia_amizade\\\\|convites_veiculo_da\\\\|convites_carne_da\\\\|carros_da\")",
-      "Bash(xargs grep -l \"ConviteVeiculo\\\\|ConviteCarne\")"
+      "Bash(xargs grep -l \"ConviteVeiculo\\\\|ConviteCarne\")",
+      "Bash(Get-ChildItem -Path \"D:\\\\joao_\\\\Documents\\\\Site EJC\\\\Frontend\\\\siteejcv4\" -Force)",
+      "Bash(Select-Object Name, PSIsContainer)",
+      "Bash(Format-Table -AutoSize)",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\joao_\\\\Documents\\\\Site EJC\\\\Frontend\\\\siteejcv4\\\\src\\\\app\\\\\\(app\\)\\\\admin\" -Directory | ForEach-Object { @{ Name = $_.Name; IsContainer = $true } } | Format-Table -AutoSize)",
+      "PowerShell(Get-ChildItem *)"
     ]
   }
 }

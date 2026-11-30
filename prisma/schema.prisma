@@ -44,6 +44,8 @@ model Pessoa {
   convitesCarneConvidado        ConviteCarneDA[]    @relation("ConvidadoConviteCarne")
   pagamentosOnibusDA            PagamentoOnibusDA[]
   pagamentosOnibusDAUsuario     PagamentoOnibusDA[] @relation("PagamentoOnibusUsuario")
+  inscricoesCeia                InscricaoCeia[]
+  convitesItemCeia              ConviteItemCeia[]   @relation("ConvidadoConviteItemCeia")
 
   @@map("pessoas")
 }
@@ -569,8 +571,88 @@ model Item {
   createdAt DateTime        @default(now()) @map("created_at")
 
   itensDA   ItemDA[]
+  itensCeia ItemCeia[]
 
   @@map("itens")
+}
+
+model Ceia {
+  id              String    @id @default(uuid())
+  ano             Int       @unique
+  mensagemInicial String?   @map("mensagem_inicial") @db.Text
+  dataCeia        DateTime? @map("data_ceia")
+  aberto          Boolean   @default(false)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  modifiedAt      DateTime  @updatedAt @map("modified_at")
+
+  itens      ItemCeia[]
+  inscricoes InscricaoCeia[]
+  grupos     GrupoItemCeia[]
+
+  @@map("ceia")
+}
+
+model ItemCeia {
+  idItem            String   @map("id_item")
+  idCeia            String   @map("id_ceia")
+  quantidade        Int?
+  pessoasPorUnidade Int?     @map("pessoas_por_unidade")
+  visivel           Boolean  @default(true)
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  item       Item            @relation(fields: [idItem], references: [id])
+  ceia       Ceia            @relation(fields: [idCeia], references: [id], onDelete: Cascade)
+  inscricoes InscricaoCeia[]
+  grupos     GrupoItemCeia[]
+
+  @@id([idItem, idCeia])
+  @@map("itens_ceia")
+}
+
+model InscricaoCeia {
+  idPessoa      String   @map("id_pessoa")
+  idCeia        String   @map("id_ceia")
+  idItem        String   @map("id_item")
+  descricaoItem String?  @map("descricao_item")
+  observacao    String?
+  idGrupo       String?  @map("id_grupo")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  pessoa   Pessoa         @relation(fields: [idPessoa], references: [id])
+  ceia     Ceia           @relation(fields: [idCeia], references: [id], onDelete: Cascade)
+  itemCeia ItemCeia       @relation(fields: [idItem, idCeia], references: [idItem, idCeia])
+  grupo    GrupoItemCeia? @relation(fields: [idGrupo], references: [id])
+
+  @@id([idPessoa, idCeia])
+  @@map("inscricoes_ceia")
+}
+
+model GrupoItemCeia {
+  id         String   @id @default(uuid())
+  idCeia     String   @map("id_ceia")
+  idItem     String   @map("id_item")
+  capacidade Int
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  ceia     Ceia             @relation(fields: [idCeia], references: [id], onDelete: Cascade)
+  itemCeia ItemCeia         @relation(fields: [idItem, idCeia], references: [idItem, idCeia])
+  convites ConviteItemCeia[]
+  membros  InscricaoCeia[]
+
+  @@map("grupos_item_ceia")
+}
+
+model ConviteItemCeia {
+  id          String          @id @default(uuid())
+  idGrupo     String          @map("id_grupo")
+  idConvidado String          @map("id_convidado")
+  status      StatusConviteDA @default(PENDENTE)
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  grupo     GrupoItemCeia @relation(fields: [idGrupo], references: [id], onDelete: Cascade)
+  convidado Pessoa        @relation("ConvidadoConviteItemCeia", fields: [idConvidado], references: [id])
+
+  @@map("convites_item_ceia")
 }
 
 model ItemDA {

@@ -4,6 +4,7 @@ import {
   Bus,
   CalendarHeart,
   HeartHandshake,
+  UtensilsCrossed,
   Users,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -55,6 +56,29 @@ export function MainNavigation() {
             title="Pagamentos"
             icon={Banknote}
             active={path === '/admin/bp/da/pagamentos'}
+          />
+        </Link>
+      </NavItemGroup>
+      <NavItemGroup title="Ceia" value="ceia" icon={UtensilsCrossed}>
+        <Link href="/admin/bp/ceia">
+          <NavItem
+            title="Gerenciar Ceia"
+            icon={UtensilsCrossed}
+            active={path === '/admin/bp/ceia'}
+          />
+        </Link>
+        <Link href="/admin/bp/ceia/inscritos">
+          <NavItem
+            title="Inscritos"
+            icon={Users}
+            active={path === '/admin/bp/ceia/inscritos'}
+          />
+        </Link>
+        <Link href="/admin/bp/ceia/itens">
+          <NavItem
+            title="O que levar"
+            icon={Beef}
+            active={path === '/admin/bp/ceia/itens'}
           />
         </Link>
       </NavItemGroup>

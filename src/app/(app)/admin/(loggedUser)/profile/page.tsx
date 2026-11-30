@@ -14,6 +14,7 @@ import {
   Star,
   Theater,
   Users,
+  UtensilsCrossed,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -63,7 +64,22 @@ export default function Profile() {
     ]),
   })
 
+  const { data: ceiaData } = useQuery<{
+    ceia: { aberto: boolean } | null
+  }>({
+    queryKey: ['ceia'],
+    queryFn: async () => (await api.get('/ceia')).data,
+    enabled: hasRole(profileData?.roles ?? [], [
+      'ENCONTREIRO',
+      'BP',
+      'DIRIGENTE',
+      'ADMIN',
+    ]),
+  })
+
   const daAberto = daData?.da?.aberto ?? false
+  const ceiaAberta = ceiaData?.ceia?.aberto ?? false
+  const ceiaExiste = !!ceiaData?.ceia
 
   const avaliacaoDisponivel = currentEncontro
     ? isAvaliacaoDisponivel(currentEncontro.dataInicio) &&
@@ -246,6 +262,25 @@ export default function Profile() {
                         link="/admin/bp/da"
                       />
                     )}
+                    {ceiaExiste &&
+                      hasRole(profileData.roles, [
+                        'ENCONTREIRO',
+                        'BP',
+                        'DIRIGENTE',
+                        'ADMIN',
+                      ]) &&
+                      (ceiaAberta ||
+                        hasRole(profileData.roles, [
+                          'BP',
+                          'DIRIGENTE',
+                          'ADMIN',
+                        ])) && (
+                        <ButtonLabel
+                          label="Ceia"
+                          icon={UtensilsCrossed}
+                          link="/admin/ceia"
+                        />
+                      )}
                     {daAberto &&
                       hasRole(profileData.roles, [
                         'ENCONTREIRO',

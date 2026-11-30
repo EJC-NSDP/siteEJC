@@ -1,5 +1,45 @@
 # Changelog
 
+## v5.18.0 — 2026-11-29
+
+### Ceia de Fim de Ano
+
+Nova feature completa para a Ceia de Fim de Ano do EJC.
+
+#### Modelos de dados (Prisma)
+- Novo modelo `Ceia` — evento anual com campos `ano`, `aberto`, `mensagemInicial`
+- Novo modelo `ItemCeia` — itens disponíveis em uma ceia específica (`idItem`, `idCeia`, `quantidade`, `pessoasPorUnidade`, `visivel`)
+- Novo modelo `InscricaoCeia` — inscrição de pessoa em ceia (`idPessoa`, `idCeia`, `idItem`, `descricaoItem`, `observacao`, `idGrupo`)
+- Novo modelo `GrupoItemCeia` — grupo para divisão de item compartilhável (`id`, `idCeia`, `idItem`, `capacidade`)
+- Novo modelo `ConviteItemCeia` — convite para dividir item (`id`, `idGrupo`, `idConvidado`, `status StatusConviteDA`)
+- Tabela `Item` agora é compartilhada entre DA e Ceia (filtrada por contexto via API)
+
+#### Rotas de API
+- `GET/PATCH /api/ceia` — dados da ceia atual para o usuário logado; PATCH abre/fecha ceia
+- `GET/POST /api/ceia/itens` — itens globais com status na ceia mais recente; POST cria novo item
+- `PATCH /api/ceia/itens/[id]` — atualiza item de uma ceia (quantidade, pessoasPorUnidade, visivel)
+- `POST /api/ceia/inscricao` — inscrição do encontreiro na ceia (suporta convites e solo)
+- `PATCH /api/ceia/inscricao` — atualiza inscrição própria ou de outro (BP/ADMIN)
+- `DELETE /api/ceia/inscricao` — BP/ADMIN remove inscrição
+- `GET /api/ceia/inscricoes` — lista inscrições com grupo e convites (BP/DIRIGENTE/ADMIN)
+- `PATCH /api/ceia/convites/[id]` — recusar convite de compartilhamento
+
+#### Páginas
+- `/admin/ceia` — form de inscrição do encontreiro na ceia (seleção de item, divisão de item, convites)
+- `/admin/bp/ceia` — dashboard BP com gestão da ceia (abrir/fechar, gerenciar itens)
+- `/admin/bp/ceia/itens` — gerenciar itens disponíveis na ceia
+- `/admin/bp/ceia/inscritos` — tabela de inscritos com coluna "Dividindo com" e status de convites
+
+#### Funcionalidades
+- **Divisão de item**: itens com `pessoasPorUnidade > 1` permitem convidar pessoas para dividir (padrão idêntico ao DA)
+- **Contagem de vagas**: `inscricoes + convitesPendentes >= quantidade * pessoasPorUnidade` (consistente entre display e validação)
+- **Convites pendentes reservam vaga**: ao enviar convite, a vaga é contada imediatamente; liberada se recusado
+- **Link na página de perfil**: aparece sempre para BP/DIRIGENTE/ADMIN quando ceia existe; para ENCONTREIRO apenas quando está aberta
+- **Coluna "Dividindo com"** na tabela de inscritos BP: membros confirmados (✓ verde), pendentes (⏰ âmbar, itálico), recusados (✗ vermelho, riscado)
+- **Filtro de itens**: itens exclusivos do DA não aparecem no contexto da Ceia
+
+---
+
 ## v5.17.5 — 2026-11-03
 
 ### Dia da Amizade (DA) — inscritos
